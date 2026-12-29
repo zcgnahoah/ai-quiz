@@ -1,0 +1,24 @@
+<template>
+  <router-view />
+</template>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background: #f7f7f5;
+  color: #1a1b1c;
+}
+</style>

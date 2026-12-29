@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.quiz.mapper.QuestionMapper">
+
+    <!-- 随机抽题：ORDER BY RAND() 在题库量级不大时完全够用 -->
+    <select id="selectRandom" resultType="com.example.quiz.entity.Question">
+        SELECT id, category_id, stem, option_a, option_b, option_c, option_d,
+               answer, analysis, difficulty, create_time
+        FROM question
+        <where>
+            <if test="categoryId != null">
+                AND category_id = #{categoryId}
+            </if>
+            <if test="difficulty != null">
+                AND difficulty = #{difficulty}
+            </if>
+        </where>
+        ORDER BY RAND()
+        LIMIT 1
+    </select>
+
+    <!-- 我的收藏：收藏表 JOIN 题目表 JOIN 分类表，分页由 MyBatis-Plus 插件拼接 -->
+    <select id="selectFavoritePage" resultType="com.example.quiz.vo.QuestionVO">
+        SELECT q.id             AS id,
+               q.category_id    AS category_id,
+               c.name           AS category_name,
+               q.stem           AS stem,
+               q.option_a       AS option_a,
+               q.option_b       AS option_b,
+               q.option_c       AS option_c,
+               q.option_d       AS option_d,
+               q.difficulty     AS difficulty
+        FROM favorite f
+                 INNER JOIN question q ON q.id = f.question_id
+                 INNER JOIN category c ON c.id = q.category_id
+        WHERE f.user_id = #{userId}
+        ORDER BY f.create_time DESC, f.id DESC
+    </select>
+
+</mapper>

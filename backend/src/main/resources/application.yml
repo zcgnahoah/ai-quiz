@@ -1,0 +1,67 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: ai-quiz
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/ai_quiz?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 1500ms
+  rabbitmq:
+    host: ${MQ_HOST:localhost}
+    port: 5672
+    username: guest
+    password: guest
+    connection-timeout: 2s
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+
+mybatis-plus:
+  mapper-locations: classpath*:mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:ai-quiz-demo-secret-key-please-change-in-production-2026}
+    expire-seconds: 604800
+  init-demo-user: true
+  cache:
+    enabled: true
+  mq:
+    # 本地没装 RabbitMQ 时保持 false：走本地异步线程池降级，功能不受影响
+    enabled: false
+    practice-queue: quiz.practice.queue
+  ai:
+    # 兼容 OpenAI 协议的任意大模型服务（DeepSeek / 通义 / 智谱等）
+    api-url: ${AI_API_URL:https://api.deepseek.com/v1/chat/completions}
+    api-key: ${AI_API_KEY:}
+    model: ${AI_MODEL:deepseek-chat}
+    timeout-seconds: 30
+    # 没配置 api-key 时走本地知识库兜底回答，保证功能可演示
+    fallback-enabled: true
+
+logging:
+  level:
+    com.example.quiz: info
